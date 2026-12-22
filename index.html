@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#183b31">
+  <title>A Christmas Poinsettia Mystery</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --forest: #183b31;
+      --forest-deep: #102b24;
+      --berry: #9f3044;
+      --berry-dark: #762638;
+      --cream: #fff8e9;
+      --gold: #d7ad5b;
+      --ink: #263b32;
+      --muted: #64746a;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background-color: var(--forest-deep);
+      background-image:
+        radial-gradient(ellipse at 12% 18%, rgba(201, 49, 65, .34) 0 2px, transparent 3px),
+        radial-gradient(ellipse at 81% 33%, rgba(227, 188, 105, .33) 0 2px, transparent 3px),
+        radial-gradient(ellipse at 32% 78%, rgba(231, 220, 174, .2) 0 1px, transparent 2px),
+        radial-gradient(ellipse at 70% 83%, rgba(201, 49, 65, .28) 0 2px, transparent 3px),
+        linear-gradient(145deg, #17392f, #244a38 54%, #16352c);
+      background-size: 87px 92px, 113px 107px, 59px 61px, 139px 121px, auto;
+      font-family: Georgia, 'Times New Roman', serif;
+      display: grid;
+      place-items: center;
+      padding: 28px 16px;
+      overflow-x: hidden;
+    }
+
+    body::before, body::after {
+      position: fixed;
+      z-index: 0;
+      pointer-events: none;
+      content: '✿';
+      color: rgba(235, 197, 117, .26);
+      font-size: clamp(150px, 24vw, 330px);
+      line-height: 1;
+      filter: drop-shadow(0 10px 24px rgba(0,0,0,.12));
+    }
+    body::before { top: -90px; left: -85px; transform: rotate(-24deg); }
+    body::after { right: -80px; bottom: -100px; transform: rotate(20deg); color: rgba(203, 54, 72, .22); }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 720px);
+      padding: clamp(26px, 6vw, 54px);
+      border: 1px solid rgba(215, 173, 91, .78);
+      border-radius: 24px;
+      background:
+        radial-gradient(circle at 100% 0, rgba(255,255,255,.62), transparent 35%),
+        var(--cream);
+      box-shadow: 0 24px 70px rgba(5, 23, 18, .38), inset 0 0 0 7px rgba(215, 173, 91, .12);
+      text-align: center;
+    }
+    .sprig { color: var(--berry); font-size: 23px; letter-spacing: .45em; }
+    .eyebrow {
+      margin: 9px 0 10px;
+      color: var(--berry-dark);
+      font: 700 .76rem/1.4 Arial, sans-serif;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; color: var(--forest); font-size: clamp(2rem, 6vw, 3.25rem); line-height: 1.08; }
+    .intro { max-width: 500px; margin: 16px auto 25px; color: var(--muted); font: 1rem/1.6 Arial, sans-serif; }
+    .progress { display: flex; justify-content: center; gap: 10px; margin: 0 auto 24px; }
+    .step {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border: 1px solid #d5c9ad;
+      border-radius: 50%;
+      background: #fffdf7;
+      color: var(--forest);
+      font: 700 .9rem Arial, sans-serif;
+      cursor: pointer;
+      transition: transform .18s, background .18s, color .18s, box-shadow .18s;
+    }
+    .step:hover:not(:disabled), .step:focus-visible { transform: translateY(-2px); outline: 3px solid rgba(159, 48, 68, .2); outline-offset: 2px; }
+    .step[aria-current="step"] { border-color: var(--berry); background: var(--berry); color: white; box-shadow: 0 4px 12px rgba(159, 48, 68, .25); }
+    .step.solved:not([aria-current="step"]) { border-color: var(--forest); background: var(--forest); color: white; }
+    .step:disabled { opacity: .48; cursor: not-allowed; }
+    .clue-count { color: var(--berry-dark); font: 700 .76rem Arial, sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+    .question { min-height: 88px; display: grid; place-items: center; margin: 12px auto 22px; color: var(--forest); font-size: clamp(1.35rem, 4vw, 1.8rem); line-height: 1.4; }
+    .answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; max-width: 520px; margin: 0 auto; }
+    .answer {
+      min-height: 52px;
+      padding: 12px 14px;
+      border: 1px solid #c9d2c8;
+      border-radius: 12px;
+      background: #fffdf7;
+      color: var(--forest);
+      font: 700 .96rem Arial, sans-serif;
+      cursor: pointer;
+      transition: border-color .18s, background .18s, transform .18s;
+    }
+    .answer:hover:not(:disabled), .answer:focus-visible { border-color: var(--berry); background: #fff3ef; transform: translateY(-1px); outline: 2px solid rgba(159,48,68,.2); }
+    .answer:disabled { cursor: default; }
+    .answer.correct { border-color: #3a7450; background: #e4f0e2; color: #214f36; }
+    .answer.incorrect { border-color: #b94a51; background: #f9e6e2; color: #772b34; }
+    .feedback { min-height: 28px; margin: 15px 0 4px; color: var(--forest); font: 700 .92rem/1.5 Arial, sans-serif; }
+    .clue-nav { display: flex; justify-content: space-between; gap: 12px; max-width: 520px; margin: 10px auto 0; }
+    .nav-button {
+      min-width: 112px;
+      padding: 11px 16px;
+      border: 1px solid var(--forest);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--forest);
+      font: 700 .9rem Arial, sans-serif;
+      cursor: pointer;
+    }
+    .nav-button.next { border-color: var(--forest); background: var(--forest); color: white; }
+    .nav-button:hover:not(:disabled), .nav-button:focus-visible { box-shadow: 0 0 0 3px rgba(24,59,49,.16); }
+    .nav-button:disabled { opacity: .4; cursor: not-allowed; }
+    .tiny-note { margin: 25px 0 0; color: #7a8377; font: .78rem Arial, sans-serif; }
+
+    .modal[hidden] { display: none; }
+    .modal { position: fixed; z-index: 5; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(9, 26, 20, .76); backdrop-filter: blur(5px); }
+    .modal-card { position: relative; width: min(100%, 510px); padding: 32px 28px; border: 2px solid var(--gold); border-radius: 22px; background: var(--cream); text-align: center; box-shadow: 0 25px 80px rgba(0,0,0,.35); animation: bloom .45s ease-out both; }
+    @keyframes bloom { from { opacity: 0; transform: scale(.88); } to { opacity: 1; transform: scale(1); } }
+    .close-modal { position: absolute; top: 10px; right: 12px; width: 38px; height: 38px; border: 0; border-radius: 50%; background: #f2e9d8; color: var(--forest); font: 1.4rem Arial, sans-serif; cursor: pointer; }
+    .flower-picture { width: min(220px, 65vw); height: auto; margin: 3px auto 8px; display: block; }
+    .modal h2 { margin: 8px auto 12px; color: var(--berry-dark); font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.2; }
+    .modal p { margin: 0; color: var(--forest); font: 1.05rem/1.6 Arial, sans-serif; }
+    .modal .signature { margin-top: 14px; color: var(--berry-dark); font: italic 1.1rem Georgia, serif; }
+    @media (max-width: 480px) {
+      .answers { grid-template-columns: 1fr; }
+      .progress { gap: 7px; }
+      .step { width: 38px; height: 38px; }
+      .card { border-radius: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="card" aria-labelledby="page-title">
+    <div class="sprig" aria-hidden="true">❧ ✦ ❧</div>
+    <p class="eyebrow">A little Christmas mystery</p>
+    <h1 id="page-title">The Poinsettia Clue Trail</h1>
+    <p class="intro">Solve five festive clues to discover a very special Christmas surprise. You can revisit any clue you've unlocked.</p>
+
+    <nav class="progress" aria-label="Clue navigation" id="progress"></nav>
+    <p class="clue-count" id="clue-count" aria-live="polite"></p>
+    <h2 class="question" id="question"></h2>
+    <div class="answers" id="answers" role="group" aria-label="Choose an answer"></div>
+    <p class="feedback" id="feedback" aria-live="polite"></p>
+    <div class="clue-nav">
+      <button class="nav-button" id="previous" type="button">← Previous clue</button>
+      <button class="nav-button next" id="next" type="button">Next clue →</button>
+    </div>
+    <p class="tiny-note">Made with love and a little Christmas magic ✨</p>
+  </main>
+
+  <section class="modal" id="surprise" role="dialog" aria-modal="true" aria-labelledby="surprise-title" hidden>
+    <div class="modal-card">
+      <button class="close-modal" id="close-modal" type="button" aria-label="Close surprise">×</button>
+      <svg class="flower-picture" viewBox="0 0 220 220" role="img" aria-labelledby="flower-title flower-desc" xmlns="http://www.w3.org/2000/svg">
+        <title id="flower-title">A bright red poinsettia</title>
+        <desc id="flower-desc">A festive poinsettia with pointed red bracts, golden flowers, and green leaves.</desc>
+        <defs>
+          <linearGradient id="petal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e84a4e"/><stop offset="1" stop-color="#a92339"/></linearGradient>
+          <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#54804d"/><stop offset="1" stop-color="#1c5139"/></linearGradient>
+        </defs>
+        <circle cx="110" cy="110" r="102" fill="#f7edda"/>
+        <g fill="url(#leaf)" stroke="#174530" stroke-width="2">
+          <path d="M109 116C62 143 53 187 26 183c5-25-10-49 14-67 16-12 40-12 69 0Z"/>
+          <path d="M112 117c43 28 51 70 79 66-6-25 9-49-15-67-16-12-40-12-64 1Z"/>
+          <path d="M108 119c-8 43-42 68-27 90 21-14 49-9 58-38 6-18-7-39-31-52Z"/>
+          <path d="M113 119c10 43 43 68 28 90-21-14-49-9-58-38-6-18 7-39 30-52Z"/>
+        </g>
+        <g stroke="#f48a76" stroke-width="2" opacity=".8">
+          <path d="M109 119 42 125M111 119l65 5M108 122l-14 70M114 122l14 69" fill="none"/>
+        </g>
+        <g fill="url(#petal)" stroke="#8f1f34" stroke-width="1.5">
+          <path d="M109 112C74 103 58 79 68 47c24 13 42 31 44 61Z"/>
+          <path d="M111 111c-4-38 10-63 39-77 4 28-2 53-32 78Z"/>
+          <path d="M113 113c25-28 51-34 79-19-17 23-39 37-77 28Z"/>
+          <path d="M112 116c37-2 60 13 69 45-28 1-52-7-73-37Z"/>
+          <path d="M109 117c12 35 4 61-20 80-13-25-15-51 8-82Z"/>
+          <path d="M107 114c-30 23-57 24-81 4 21-20 45-29 80-13Z"/>
+          <path d="M108 111c-20-32-18-59 5-81 17 24 24 49 1 82Z"/>
+          <path d="M114 110c32-20 59-18 81 5-24 17-49 24-82 1Z"/>
+        </g>
+        <g fill="#f2c65f" stroke="#bd8e31" stroke-width="1">
+          <circle cx="110" cy="108" r="8"/><circle cx="98" cy="112" r="5"/><circle cx="120" cy="115" r="5"/><circle cx="108" cy="123" r="4"/><circle cx="119" cy="101" r="4"/>
+        </g>
+      </svg>
+      <p class="eyebrow">Your final clue revealed</p>
+      <h2 id="surprise-title">Merry Christmas Mum, I will get you a poinsettia</h2>
+      <p>A little flower for a very special Mum.</p>
+      <p class="signature">With love, always ♡</p>
+    </div>
+  </section>
+
+  <script>
+    const clues = [
+      {
+        question: 'My bright red “petals” are not petals at all. What are these colourful leaves called?',
+        answers: ['Bracts', 'Roots', 'Thorns', 'Seeds'],
+        correct: 'Bracts',
+        success: 'That’s right! The vivid red parts are special leaves called bracts.'
+      },
+      {
+        question: 'Look closely at the very centre of the red leaves. What tiny blooms can you spot there?',
+        answers: ['Bluebells', 'Tiny yellow flowers', 'Daisies', 'Snowdrops'],
+        correct: 'Tiny yellow flowers',
+        success: 'Lovely! The little yellow flowers sit right in the centre.'
+      },
+      {
+        question: 'This festive plant first grew wild in which country?',
+        answers: ['Canada', 'Mexico', 'Japan', 'Norway'],
+        correct: 'Mexico',
+        success: 'Correct! Poinsettias are native to Mexico.'
+      },
+      {
+        question: 'Which American diplomat helped introduce the plant to the United States—and gave it its name?',
+        answers: ['Joel Poinsett', 'Benjamin Franklin', 'John Adams', 'Thomas Edison'],
+        correct: 'Joel Poinsett',
+        success: 'You got it! Joel Poinsett helped popularize the plant in the U.S.'
+      },
+      {
+        question: 'To keep one happy indoors, where should you place it?',
+        answers: ['In bright, indirect light', 'In a dark cupboard', 'Right beside a heater', 'Outside in frost'],
+        correct: 'In bright, indirect light',
+        success: 'Perfect! Bright, indirect light is a cosy spot for a poinsettia.'
+      }
+    ];
+
+    let current = 0;
+    const solved = new Set();
+    const progress = document.getElementById('progress');
+    const question = document.getElementById('question');
+    const answers = document.getElementById('answers');
+    const feedback = document.getElementById('feedback');
+    const counter = document.getElementById('clue-count');
+    const previous = document.getElementById('previous');
+    const next = document.getElementById('next');
+    const surprise = document.getElementById('surprise');
+    const closeModal = document.getElementById('close-modal');
+
+    function render() {
+      const clue = clues[current];
+      counter.textContent = `Clue ${current + 1} of ${clues.length}`;
+      question.textContent = clue.question;
+      feedback.textContent = solved.has(current) ? clue.success : '';
+      progress.replaceChildren(...clues.map((_, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = `step${solved.has(index) ? ' solved' : ''}`;
+        button.textContent = String(index + 1);
+        button.setAttribute('aria-label', `Go to clue ${index + 1}${solved.has(index) ? ', solved' : ''}`);
+        if (index === current) button.setAttribute('aria-current', 'step');
+        if (index > current && !solved.has(index - 1)) button.disabled = true;
+        button.addEventListener('click', () => { current = index; render(); });
+        return button;
+      }));
+      answers.replaceChildren(...clue.answers.map((answer) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'answer';
+        button.textContent = answer;
+        if (solved.has(current)) {
+          button.disabled = true;
+          if (answer === clue.correct) button.classList.add('correct');
+        }
+        button.addEventListener('click', () => chooseAnswer(button, answer));
+        return button;
+      }));
+      previous.disabled = current === 0;
+      next.disabled = current === clues.length - 1 || !solved.has(current);
+    }
+
+    function chooseAnswer(button, answer) {
+      const clue = clues[current];
+      if (answer !== clue.correct) {
+        button.classList.add('incorrect');
+        feedback.textContent = 'Not quite—have another try!';
+        return;
+      }
+      solved.add(current);
+      feedback.textContent = clue.success;
+      answers.querySelectorAll('button').forEach((choice) => {
+        choice.disabled = true;
+        if (choice.textContent === clue.correct) choice.classList.add('correct');
+      });
+      render();
+      if (current === clues.length - 1) {
+        surprise.hidden = false;
+        closeModal.focus();
+      }
+    }
+
+    previous.addEventListener('click', () => { if (current > 0) { current--; render(); } });
+    next.addEventListener('click', () => {
+      if (current < clues.length - 1 && solved.has(current)) { current++; render(); }
+    });
+    closeModal.addEventListener('click', () => { surprise.hidden = true; document.getElementById('page-title').focus(); });
+    surprise.addEventListener('click', (event) => {
+      if (event.target === surprise) { surprise.hidden = true; }
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !surprise.hidden) surprise.hidden = true;
+    });
+
+    render();
+  </script>
+</body>
+</html>
